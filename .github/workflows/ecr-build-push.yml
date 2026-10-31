@@ -3,11 +3,15 @@ name: Build and Push Images to ECR
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'pb/**', '.env', '.github/workflows/ecr-build-push.yml']
+    paths:
+      - 'src/**'
+      - 'pb/**'
+      - '.env'
+      - '.github/workflows/ecr-build-push.yml'
   workflow_dispatch: {}
 
 permissions:
-  id-token: write 
+  id-token: write
   contents: read
 
 concurrency: ecr-build-push
@@ -16,67 +20,97 @@ jobs:
   # ---- 0. The services to build: edit this one list ----
   services:
     runs-on: ubuntu-latest
+
     outputs:
       list: ${{ steps.list.outputs.list }}
+
     steps:
       - id: list
-        run: echo 'list=["chatbot", "accounting","ad","agent","cart","chatbot","checkout","currency","email","flagd-ui","fraud-detection","frontend","frontend-proxy","image-provider","kafka","load-generator","mcp","opamp-server","opensearch","payment","product-catalog","quote","recommendation","shipping","telemetry-docs"]' >> "$GITHUB_OUTPUT"
+        run: |
+          echo 'list=["accounting","ad","agent","cart","chatbot","checkout","currency","email","flagd-ui","fraud-detection","frontend","frontend-proxy","image-provider","kafka","load-generator","mcp","opamp-server","opensearch","payment","product-catalog","quote","recommendation","shipping","telemetry-docs"]' >> "$GITHUB_OUTPUT"
 
+  # ---- 1. Build and push each microservice ----
   build-and-push:
     name: Build ${{ matrix.service }}
+
     needs: services
     runs-on: ubuntu-latest
+
     strategy:
       fail-fast: false
       matrix:
         service: ${{ fromJSON(needs.services.outputs.list) }}
+
     env:
-      IMAGE: ecomerce/${{ matrix.service }} # ECR repository name
-      # Every Dockerfile is at src/<service>/Dockerfile, except cart's
+      IMAGE: ecomerce/${{ matrix.service }}
+
+      # Every Dockerfile is at src/<service>/Dockerfile,
+      # except cart's Dockerfile.
       DOCKERFILE: ${{ matrix.service == 'cart' && 'src/cart/src/Dockerfile' || format('src/{0}/Dockerfile', matrix.service) }}
+
     steps:
       - uses: actions/checkout@v7
 
-      - name: Log in to AWS
+      - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
-      - name: who ami
-        run: |
-           whoami
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
 
+      # ---- 2. Check and create the ECR repository ----
+      - name: Ensure ECR repository exists
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Checking ECR repository: $IMAGE"
+
+          if output=$(aws ecr describe-repositories \
+            --repository-names "$IMAGE" \
+            --region "$AWS_REGION" 2>&1); then
+
+            echo "Repository '$IMAGE' already exists."
+            echo "Skipping repository creation."
+
+          elif grep -q "RepositoryNotFoundException" <<< "$output"; then
+
+            echo "Repository '$IMAGE' does not exist."
+            echo "Creating ECR repository..."
+
+            aws ecr create-repository \
+              --repository-name "$IMAGE" \
+              --image-scanning-configuration scanOnPush=true \
+              --region "$AWS_REGION"
+
+            echo "Repository '$IMAGE' created successfully."
+
+          else
+
+            echo "ERROR: Unable to check repository '$IMAGE'."
+            echo "$output" >&2
+            exit 1
+
+          fi
+
+      # ---- 3. Log in to ECR ----
       - name: Log in to ECR (our images)
         id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Log in to ECR Public (base images, avoids rate limits)
+      - name: Log in to ECR Public (base images)
         uses: aws-actions/amazon-ecr-login@v2
         with:
           registry-type: public
 
-      - name: Create the ECR repository if it doesn't exist
-        shell: bash
-        env:
-          IMAGE: ecomerce/chatbot
-        run: |
-          set -euo pipefail
-
-          if aws ecr describe-repositories --repository-names "$IMAGE" >/dev/null; then
-            echo "ECR repository '$IMAGE' already exists — skipping creation."
-          else
-            echo "ECR repository '$IMAGE' not found — creating it."
-            aws ecr create-repository \
-            --repository-name "$IMAGE" \
-            --image-scanning-configuration scanOnPush=true
-          fi
-
+      # ---- 4. Read version pins from .env ----
       - name: Read version pins from .env
-        run: grep -E '^(OTEL_JAVA_AGENT_VERSION|OPENTELEMETRY_CPP_VERSION|OPAMP_GO_REF)=' .env >> "$GITHUB_ENV"
+        run: |
+          grep -E '^(OTEL_JAVA_AGENT_VERSION|OPENTELEMETRY_CPP_VERSION|OPAMP_GO_REF)=' .env >> "$GITHUB_ENV"
 
-      # Self-hosted runner: free disk space left over from earlier builds
-      # (layers are still reused from the GitHub Actions cache)
+      # ---- 5. Free disk space ----
       - name: Free disk space
         run: |
           df -h / | tail -1
@@ -86,21 +120,24 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
+      # ---- 6. Build and push ----
       - name: Build and push
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ env.DOCKERFILE }}
-          platforms: linux/amd64 # EKS nodes are amd64; arm64 builds ran under slow emulation
-          # Reuse unchanged layers from earlier runs (one cache per service)
+          platforms: linux/amd64
+
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
           push: true
-          # Version pins; services that don't use one ignore it
+
           build-args: |
             OTEL_JAVA_AGENT_VERSION=${{ env.OTEL_JAVA_AGENT_VERSION }}
             OPENTELEMETRY_CPP_VERSION=${{ env.OPENTELEMETRY_CPP_VERSION }}
             OPAMP_GO_REF=${{ env.OPAMP_GO_REF }}
+
           tags: |
             ${{ steps.ecr.outputs.registry }}/${{ env.IMAGE }}:${{ github.run_number }}
             ${{ steps.ecr.outputs.registry }}/${{ env.IMAGE }}:latest
