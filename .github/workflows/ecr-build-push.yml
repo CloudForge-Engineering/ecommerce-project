@@ -61,10 +61,13 @@ jobs:
           registry-type: public
 
       - name: Create the ECR repository if it doesn't exist
+        shell: bash
+        env:
+          IMAGE: ecomerce/chatbot
         run: |
           set -euo pipefail
 
-          if aws ecr describe-repositories --repository-names "$IMAGE" >/dev/null 2>&1; then
+          if aws ecr describe-repositories --repository-names "$IMAGE" >/dev/null; then
             echo "ECR repository '$IMAGE' already exists — skipping creation."
           else
             echo "ECR repository '$IMAGE' not found — creating it."
@@ -72,7 +75,6 @@ jobs:
             --repository-name "$IMAGE" \
             --image-scanning-configuration scanOnPush=true
           fi
-        shell: bash
 
       - name: Read version pins from .env
         run: grep -E '^(OTEL_JAVA_AGENT_VERSION|OPENTELEMETRY_CPP_VERSION|OPAMP_GO_REF)=' .env >> "$GITHUB_ENV"
