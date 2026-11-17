@@ -3,7 +3,7 @@ name: SonarCloud Scan
 on:
   push:
     branches: [main]
-    paths: ['src/**', '.github/workflows/sonar-scan.yml']
+    paths: ["src/**", ".github/workflows/sonar-scan.yml"]
   workflow_dispatch: {}
 
 permissions:
@@ -38,7 +38,7 @@ jobs:
         continue-on-error: true # report only for now; don't block the pipeline
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: https://sonarcloud.io
+          SONAR_HOST_URL: https://sast.tessy007.online
         with:
           projectBaseDir: src/${{ matrix.service }}
           args: >
