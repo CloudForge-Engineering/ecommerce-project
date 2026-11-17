@@ -17,7 +17,7 @@ jobs:
       list: ${{ steps.list.outputs.list }}
     steps:
       - id: list
-        run: echo 'list=["payment"]' >> "$GITHUB_OUTPUT"
+        run: echo 'list=["accounting","ad","agent","cart","chatbot","checkout","currency","email","flagd-ui","fraud-detection","frontend","frontend-proxy","image-provider","kafka","load-generator","mcp","opamp-server","opensearch","payment","product-catalog","quote","recommendation","shipping","telemetry-docs"]' >> "$GITHUB_OUTPUT"
 
   # ---- 1. Scan each service as its own SonarCloud project ----
   sonar-scan:
@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 0 # full history, so Sonar can tell new code from old
 
       - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v6
         continue-on-error: true # report only for now; don't block the pipeline
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
