@@ -1,14 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" role="img" aria-label="DigitalWitch Support Community">
-  <title>DigitalWitch</title>
-  <!-- headset icon -->
-  <g fill="none" stroke="#1F6FD1" stroke-width="4" stroke-linecap="round">
-    <path d="M10 36 V30 a18 18 0 0 1 36 0 V36"/>
-    <path d="M44 44 q0 10 -12 10 h-4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320">
+  <defs>
+    <!-- Google Fonts for Signature & Anton styles -->
+    <style>
+      
+      .tessy-text {
+        font-family: 'Mrs Saint Delafield', 'Brush Script MT', cursive;
+        font-size: 145px;
+      }
+      .zero-seven-text {
+        font-family: 'Anton', Impact, sans-serif;
+        font-size: 98px;
+        letter-spacing: 2px;
+      }
+      .url-text {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: 3px;
+      }
+    </style>
+
+    <!-- Brushed Luxury Gold Gradient -->
+    <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBF2C4" />
+      <stop offset="30%" stop-color="#D4AF37" />
+      <stop offset="60%" stop-color="#AA8020" />
+      <stop offset="85%" stop-color="#E6C35C" />
+      <stop offset="100%" stop-color="#9A7218" />
+    </linearGradient>
+
+    <!-- Gold Highlight Gradient -->
+    <linearGradient id="gold-bright" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF7D6" />
+      <stop offset="50%" stop-color="#DFB848" />
+      <stop offset="100%" stop-color="#8F6812" />
+    </linearGradient>
+
+    <!-- Subtle Drop Shadow -->
+    <filter id="clean-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.65" />
+    </filter>
+  </defs>
+
+  <g filter="url(#clean-shadow)">
+    
+    <!-- Top Brand Typography: "Tessy" + "007" -->
+    <g>
+      <!-- "Tessy" in Signature Script -->
+      <text x="215" y="158" fill="url(#gold-bright)" stroke="#140307" stroke-width="1.5" class="tessy-text">
+        Tessy
+      </text>
+
+      <!-- "007" in Bold Anton Style -->
+      <text x="435" y="152" fill="url(#gold-bright)" stroke="#140307" stroke-width="2" class="zero-seven-text">
+        007
+      </text>
+
+      <!-- Iconic 007 Wing/Barrel Flourish attached to the '7' -->
+      <path d="M 564 80 L 608 80 L 598 90 L 564 90 Z M 564 95 L 585 95 L 580 104 L 573 104 L 571 114 L 562 114 Z" fill="url(#gold-bright)" stroke="#140307" stroke-width="1.5" stroke-linejoin="round" />
+    </g>
+
+    <!-- Minimalist Gold Divider with Center Diamond Accent -->
+    <g>
+      <line x1="160" y1="192" x2="386" y2="192" stroke="url(#gold-grad)" stroke-width="2" stroke-linecap="round" />
+      <polygon points="400,184 408,192 400,200 392,192" fill="url(#gold-bright)" stroke="#140307" stroke-width="1" />
+      <line x1="414" y1="192" x2="640" y2="192" stroke="url(#gold-grad)" stroke-width="2" stroke-linecap="round" />
+    </g>
+
+    <!-- Website URL Text -->
+    <text x="400" y="242" text-anchor="middle" fill="url(#gold-bright)" stroke="#140307" stroke-width="1" class="url-text">
+      shop.tessy007.online
+    </text>
+
   </g>
-  <rect x="5" y="32" width="10" height="16" rx="4" fill="#1F6FD1"/>
-  <rect x="41" y="32" width="10" height="16" rx="4" fill="#1F6FD1"/>
-  <circle cx="26" cy="54" r="3.5" fill="#C8902E"/>
-  <!-- wordmark -->
-  <text x="62" y="34" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="27" font-weight="800" fill="#0B1F3A">Digital<tspan fill="#1F6FD1">Witch</tspan></text>
-  <text x="63" y="53" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="2.2" fill="#C8902E">SUPPORT COMMUNITY</text>
 </svg>

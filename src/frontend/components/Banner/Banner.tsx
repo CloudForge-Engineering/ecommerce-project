@@ -11,9 +11,13 @@ const Banner = () => {
         <S.BannerImg />
       </S.ImageContainer>
       <S.TextContainer>
-        <S.Title>Welcome to DigitalWitch</S.Title>
-        <S.Subtitle>Professional Cloud Security + DevOps Training</S.Subtitle>
-        <Link href="#hot-products"><S.GoShoppingButton>Explore the Store</S.GoShoppingButton></Link>
+        <S.Title>Welcome to Tessy's EShop</S.Title>
+        <S.Subtitle>
+          The Art of Timeless Craft, Precision Engineering, &amp; Exquisite Adornment
+        </S.Subtitle>
+        <Link href="#hot-products">
+          <S.GoShoppingButton>Check out the store</S.GoShoppingButton>
+        </Link>
       </S.TextContainer>
     </S.Banner>
   );
